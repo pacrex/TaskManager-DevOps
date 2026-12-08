@@ -25,7 +25,8 @@ def validar_tarea(datos, parcial=False):
         return None, "El cuerpo de la solicitud debe ser JSON."
     limpio = {}
     if "nombre" in datos or not parcial:
-        nombre = str(datos.get("nombre", "")).strip()
+        nombre = datos.get("nombre")
+        nombre = "" if nombre is None else str(nombre).strip()
         if not nombre:
             return None, "El nombre de la tarea es obligatorio."
         if len(nombre) > 100:
