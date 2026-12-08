@@ -71,7 +71,6 @@ def create_app(db_path=None):
     def index():
         return render_template("index.html")
 
-       # RF02 - Consultar tareas (con filtros opcionales)
     @app.get("/api/tareas")
     def listar():
         condiciones, valores = [], []
