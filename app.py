@@ -92,6 +92,19 @@ def create_app(db_path=None):
         filas = get_db().execute(consulta + " ORDER BY id", valores).fetchall()
         return jsonify([dict(f) for f in filas])
 
+        # RF07 - Resumen de tareas por estado y prioridad
+    @app.get("/api/resumen")
+    def resumen():
+        db = get_db()
+        total = db.execute("SELECT COUNT(*) FROM tareas").fetchone()[0]
+        por_estado = {e: 0 for e in ESTADOS}
+        for f in db.execute("SELECT estado, COUNT(*) AS n FROM tareas GROUP BY estado"):
+            por_estado[f["estado"]] = f["n"]
+        por_prioridad = {p: 0 for p in PRIORIDADES}
+        for f in db.execute("SELECT prioridad, COUNT(*) AS n FROM tareas GROUP BY prioridad"):
+            por_prioridad[f["prioridad"]] = f["n"]
+        return jsonify({"total": total, "por_estado": por_estado, "por_prioridad": por_prioridad})
+
     # RF01 + RF06 - Registrar tarea con prioridad
     @app.post("/api/tareas")
     def crear():
