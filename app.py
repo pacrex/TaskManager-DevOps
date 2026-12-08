@@ -71,10 +71,26 @@ def create_app(db_path=None):
     def index():
         return render_template("index.html")
 
-    # RF02 - Consultar tareas
+        # RF02 - Consultar tareas (con filtros opcionales)
     @app.get("/api/tareas")
     def listar():
-        filas = get_db().execute("SELECT * FROM tareas ORDER BY id").fetchall()
+        condiciones, valores = [], []
+        estado = request.args.get("estado")
+        if estado:
+            if estado.strip().lower() not in ESTADOS:
+                return jsonify({"error": f"Estado inválido. Use: {', '.join(ESTADOS)}."}), 400
+            condiciones.append("estado = ?")
+            valores.append(estado.strip().lower())
+        prioridad = request.args.get("prioridad")
+        if prioridad:
+            if prioridad.strip().lower() not in PRIORIDADES:
+                return jsonify({"error": f"Prioridad inválida. Use: {', '.join(PRIORIDADES)}."}), 400
+            condiciones.append("prioridad = ?")
+            valores.append(prioridad.strip().lower())
+        consulta = "SELECT * FROM tareas"
+        if condiciones:
+            consulta += " WHERE " + " AND ".join(condiciones)
+        filas = get_db().execute(consulta + " ORDER BY id", valores).fetchall()
         return jsonify([dict(f) for f in filas])
 
     # RF01 + RF06 - Registrar tarea con prioridad
